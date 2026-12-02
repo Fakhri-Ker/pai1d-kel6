@@ -337,6 +337,25 @@ html.welcome-suppressed #welcomeScreen {
 .page-pagination a:last-child:hover {
   transform: translateX(3px);
 }
+.member-name-link {
+  text-decoration: none;
+}
+.member-name-link:hover,
+.member-name-link:focus-visible {
+  color: var(--green);
+  text-decoration: none;
+}
+.footer-contact {
+  margin: 0 0 16px;
+  color: #bcd8c6;
+  font-size: .86rem;
+}
+.footer-contact a {
+  color: #f0d779;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .reveal,
