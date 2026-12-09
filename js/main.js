@@ -4,6 +4,77 @@
   const pageLoader = document.getElementById('pageLoader');
   const backToTop = document.getElementById('backToTop');
   const TRANSITION_KEY = 'pai1dPageTransition';
+  const pageTitle = document.querySelector('main h1');
+  const welcomeScreenForTitle = document.getElementById('welcomeScreen');
+  const originalTitleAriaLabel = pageTitle && pageTitle.getAttribute('aria-label');
+  const titleTextNodes = [];
+  let titleScrambleTimer = null;
+
+  if (pageTitle) {
+    const walker = document.createTreeWalker(pageTitle, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      titleTextNodes.push({ node, text: node.nodeValue || '' });
+    }
+  }
+
+  const scramblePageTitle = () => {
+    if (!pageTitle || window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        (welcomeScreenForTitle && !welcomeScreenForTitle.classList.contains('is-hidden'))) return;
+
+    if (titleScrambleTimer !== null) window.clearInterval(titleScrambleTimer);
+    titleTextNodes.forEach(({ node, text }) => { node.nodeValue = text; });
+
+    const titleText = titleTextNodes.map(({ text }) => text).join('');
+    const characterCount = Array.from(titleText).filter(character => !/\s/.test(character)).length;
+    if (!characterCount) return;
+
+    pageTitle.setAttribute(
+      'aria-label',
+      pageTitle.innerText.replace(/\s+/g, ' ').trim()
+    );
+
+    const scrambleCharacters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!<>-_\\/[]{}—=+*^?#';
+    let resolvedCharacters = 0;
+
+    const renderFrame = () => {
+      let characterIndex = 0;
+      titleTextNodes.forEach(({ node, text }) => {
+        node.nodeValue = Array.from(text).map(character => {
+          if (/\s/.test(character)) return character;
+          const resolved = characterIndex < resolvedCharacters;
+          characterIndex += 1;
+          return resolved
+            ? character
+            : scrambleCharacters[Math.floor(Math.random() * scrambleCharacters.length)];
+        }).join('');
+      });
+    };
+
+    renderFrame();
+    titleScrambleTimer = window.setInterval(() => {
+      resolvedCharacters = Math.min(characterCount, resolvedCharacters + 1);
+      if (resolvedCharacters === characterCount) {
+        window.clearInterval(titleScrambleTimer);
+        titleScrambleTimer = null;
+        titleTextNodes.forEach(({ node, text }) => { node.nodeValue = text; });
+        if (originalTitleAriaLabel === null) pageTitle.removeAttribute('aria-label');
+        else pageTitle.setAttribute('aria-label', originalTitleAriaLabel);
+        return;
+      }
+      renderFrame();
+    }, 24);
+  };
+
+  const startPageTitleScramble = () => {
+    if (!welcomeScreenForTitle || welcomeScreenForTitle.classList.contains('is-hidden')) {
+      if (titleScrambleTimer !== null) return;
+      scramblePageTitle();
+    }
+  };
+
+  window.addEventListener('pageshow', startPageTitleScramble);
+  window.addEventListener('website:entered', startPageTitleScramble);
 
   /* =========================================================
      1. Navigasi utama + subbab khusus HP
