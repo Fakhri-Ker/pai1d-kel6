@@ -7,7 +7,7 @@
   if (!playerContainer || !placeholder) return;
 
   // ID video berasal dari tautan YouTube yang diberikan untuk website Kelompok 6.
-  const YOUTUBE_VIDEO_ID = 'M7oZR-MTEZs?si=lTp9sfBcTW9jKi5Y';
+  const YOUTUBE_VIDEO_ID = 'lTp9sfBcTW9jKi5Y';
   let playerCreated = false;
 
   const loadYouTubeVideo = () => {
